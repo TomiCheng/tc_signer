@@ -29,8 +29,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The crate list and workspace-wide checks live in the root
 [README.md](README.md); read it rather than restating it here. Every crate is
 `no_std` and contains no `unsafe` code, which each crate root forbids.
-`tc_signer` needs no allocator; `tc_dsa`, `tc_dsa_signer` and `tc_ec_signer`
-always use `alloc`.
+`tc_signer` needs no allocator; `tc_dsa`, `tc_dsa_signer`, `tc_ec_signer`,
+`tc_gost3410` and `tc_dstu4145` always use `alloc`.
 
 `tc_signer` holds the contracts alone: `Signer` and `SignerInit<P>`, after
 Bouncy Castle's `ISigner`, and `SignerWithRecovery`, after
@@ -81,6 +81,21 @@ the keys of `tc_ec_key` and take a `BaseMultiplier` of `tc_ec_core`, built once
 per `init`. GOST and ECNR take k from a `DsaKCalculator`, as ECDSA does, rather
 than Bouncy Castle's own draws. DSTU 4145 stays a crate of its own. Its
 `tests/documentation.rs` scans each module's signer and error.
+
+`tc_gost3410` holds GOST R 34.10-94 whole, as `tc_dsa_signer` holds DSA:
+`Gost3410Parameters` and its validation data, the keys, `Gost3410GroupGenerator`
+after Bouncy Castle's `Gost3410ParametersGenerator`, `Gost3410KeyPairGenerator`,
+the CryptoPro sets in `named_domains`, and `Gost3410Signer`, which implements
+`Dsa` and `DsaInit` for both keys. The generators read the random source as
+Bouncy Castle does, so its `Gost3410Test` vectors reproduce; the seven slow
+1024-bit cases are `#[ignore]` and pass with `cargo test --release -- --ignored`.
+
+`tc_dstu4145` holds `Dstu4145Signer` and `Dstu4145KeyPairGenerator`, whose
+public key is Q = −d·G, over the keys of `tc_ec_key`. `Dstu4145Curve` adds what
+`tc_ec_core` lacks, the degree m and field elements from bytes; its
+implementation for `&F2mCtCurve` probes them through `create_point`, because
+`tc_f2m_curve` exposes neither, and should move to such APIs once
+`tc_f2m_curve` has them.
 
 Rust 1.85 is guaranteed for every build in the workspace, tests included.
 Besides `tc_*` crates, `tc_dsa` depends on `rand_core` and, through
