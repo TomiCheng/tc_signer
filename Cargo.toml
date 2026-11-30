@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["tc_signer", "tc_dsa", "tc_dsa_signer"]
+members = ["tc_signer", "tc_dsa", "tc_dsa_signer", "tc_ec_signer"]
 
 [workspace.package]
 edition = "2024"
