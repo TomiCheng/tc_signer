@@ -18,12 +18,13 @@ published separately and keeps its own README and changelog.
 | [`tc_signer`](tc_signer) | [![crates.io](https://img.shields.io/crates/v/tc_signer.svg)](https://crates.io/crates/tc_signer) [![docs.rs](https://docs.rs/tc_signer/badge.svg)](https://docs.rs/tc_signer) | The `Signer`, `SignerInit` and `SignerWithRecovery` contracts, the Rust form of Bouncy Castle's `ISigner` and `ISignerWithRecovery`. `no_std`, no allocator, no dependencies, no `unsafe`. The traits make no timing promise; each signer states its own. |
 | [`tc_dsa`](tc_dsa) | [![crates.io](https://img.shields.io/crates/v/tc_dsa.svg)](https://crates.io/crates/tc_dsa) [![docs.rs](https://docs.rs/tc_dsa/badge.svg)](https://docs.rs/tc_dsa) | The DSA family's `Dsa`, `DsaInit`, `DsaKCalculator` and `DsaEncoding` contracts after Bouncy Castle's `IDsa`, the `DsaDigestSigner` and `Gost3410DigestSigner` that put an algorithm under `Signer`, the random and RFC 6979 k calculators, and the DER and plain encodings. `no_std` with `alloc`, no `unsafe`. The digest signers are constant time as far as the algorithm and the digest are; the encodings are variable time, for public signatures. |
 | [`tc_dsa_signer`](tc_dsa_signer) | [![crates.io](https://img.shields.io/crates/v/tc_dsa_signer.svg)](https://crates.io/crates/tc_dsa_signer) [![docs.rs](https://docs.rs/tc_dsa_signer/badge.svg)](https://docs.rs/tc_dsa_signer) | DSA of FIPS 186 after Bouncy Castle: domain parameters and keys, group generation by FIPS 186-2 and 186-3, key pair generation, and `DsaSigner`, which implements `Dsa` of `tc_dsa`. `no_std` with `alloc`, no `unsafe`. Signing and key generation are constant time in the private value and k; verification, the checks and group generation are variable time, for public values. |
+| [`tc_ec_signer`](tc_ec_signer) | [![crates.io](https://img.shields.io/crates/v/tc_ec_signer.svg)](https://crates.io/crates/tc_ec_signer) [![docs.rs](https://docs.rs/tc_ec_signer/badge.svg)](https://docs.rs/tc_ec_signer) | ECDSA, GOST R 34.10 and ECNR after Bouncy Castle, each implementing `Dsa` of `tc_dsa` over the keys of `tc_ec_key`. `no_std` with `alloc`, no `unsafe`. Signing is constant time in the private value and k as far as the curve's point multiplication is; verification is variable time, for public values. |
 
 ## Requirements
 
 Rust 1.85 or later, edition 2024. Every crate builds without `std`;
-`tc_signer` needs no allocator, and `tc_dsa` and `tc_dsa_signer` always use
-`alloc`.
+`tc_signer` needs no allocator, and `tc_dsa`, `tc_dsa_signer` and
+`tc_ec_signer` always use `alloc`.
 
 Rust 1.85 is the earliest compiler for edition 2024, and it is guaranteed for
 every build in this workspace, tests included. Besides `tc_*` crates, the
@@ -56,9 +57,9 @@ cargo publish -p <crate> --dry-run --locked
 ```
 
 Publish in dependency order: `tc_signer`, then `tc_dsa`, then
-`tc_dsa_signer`. The archive must include both license texts, the crate
-README, the changelog, the source and, for `tc_dsa` and `tc_dsa_signer`, the
-integration tests, and no `target/` or other build artifacts.
+`tc_dsa_signer` and `tc_ec_signer`. The archive must include both license
+texts, the crate README, the changelog, the source and, for every crate but
+`tc_signer`, the integration tests, and no `target/` or other build artifacts.
 
 ## License
 

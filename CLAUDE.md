@@ -29,8 +29,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The crate list and workspace-wide checks live in the root
 [README.md](README.md); read it rather than restating it here. Every crate is
 `no_std` and contains no `unsafe` code, which each crate root forbids.
-`tc_signer` needs no allocator; `tc_dsa` and `tc_dsa_signer` always use
-`alloc`.
+`tc_signer` needs no allocator; `tc_dsa`, `tc_dsa_signer` and `tc_ec_signer`
+always use `alloc`.
 
 `tc_signer` holds the contracts alone: `Signer` and `SignerInit<P>`, after
 Bouncy Castle's `ISigner`, and `SignerWithRecovery`, after
@@ -73,6 +73,14 @@ signer's `init` call. Beyond Bouncy Castle, the signer draws another k when r
 or s is zero, and `DsaPrivateKey::validate` checks the range of x. Its
 `tests/documentation.rs` reads every source file that declares a function and
 requires each declaration it lists to state its timing.
+
+`tc_ec_signer` holds the elliptic-curve signatures that sign a hash with `Dsa`:
+`EcdsaSigner`, `EcGost3410Signer` and `EcnrSigner`, one module each, after
+Bouncy Castle's `ECDsaSigner`, `ECGost3410Signer` and `ECNRSigner`. They share
+the keys of `tc_ec_key` and take a `BaseMultiplier` of `tc_ec_core`, built once
+per `init`. GOST and ECNR take k from a `DsaKCalculator`, as ECDSA does, rather
+than Bouncy Castle's own draws. DSTU 4145 stays a crate of its own. Its
+`tests/documentation.rs` scans each module's signer and error.
 
 Rust 1.85 is guaranteed for every build in the workspace, tests included.
 Besides `tc_*` crates, `tc_dsa` depends on `rand_core` and, through
