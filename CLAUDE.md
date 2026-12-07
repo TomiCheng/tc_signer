@@ -30,7 +30,8 @@ The crate list and workspace-wide checks live in the root
 [README.md](README.md); read it rather than restating it here. Every crate is
 `no_std` and contains no `unsafe` code, which each crate root forbids.
 `tc_signer` needs no allocator; `tc_dsa`, `tc_dsa_signer`, `tc_ec_signer`,
-`tc_gost3410` and `tc_dstu4145` always use `alloc`.
+`tc_gost3410`, `tc_dstu4145`, `tc_ml_dsa` and `tc_slh_dsa` always use
+`alloc`.
 
 `tc_signer` holds the contracts alone: `Signer` and `SignerInit<P>`, after
 Bouncy Castle's `ISigner`, and `SignerWithRecovery`, after
@@ -96,6 +97,18 @@ public key is Q = −d·G, over the keys of `tc_ec_key`. `Dstu4145Curve` adds wh
 implementation for `&F2mCtCurve` probes them through `create_point`, because
 `tc_f2m_curve` exposes neither, and should move to such APIs once
 `tc_f2m_curve` has them.
+
+`tc_ml_dsa` and `tc_slh_dsa` hold the post-quantum signatures of FIPS 204 and
+FIPS 205 after Bouncy Castle's `MLDsaSigner`, `HashMLDsaSigner`, `SlhDsaSigner`
+and `HashSlhDsaSigner`. They implement `Signer` directly, not `Dsa`, and take
+`tc_signer`'s `ParamsWithContextRef` and `ParamsWithContextOwned` at `init` for
+the context, as Bouncy Castle's `ParametersWithContext`; a bare key keeps the
+current context. Keys are containers of their encodings, checked by `validate`,
+which the signers' `init` calls. Their `tests/documentation.rs` requires every
+function in every source file to state its timing, private helpers included.
+ML-DSA signing is variable time as FIPS 204 is, and its rustdoc lists what the
+rejection rounds reveal. Bouncy Castle's HashML-DSA and HashSLH-DSA vectors and
+OpenSSL 3.5's live in `tests/data`; SLH-DSA's slow OpenSSL case is `#[ignore]`.
 
 Rust 1.85 is guaranteed for every build in the workspace, tests included.
 Besides `tc_*` crates, `tc_dsa` depends on `rand_core` and, through
