@@ -19,6 +19,12 @@
 //! A signer that carries part of the message in the signature, as ISO/IEC
 //! 9796-2 does, also implements [`SignerWithRecovery`].
 //!
+//! A signer that signs a context string along with the message, as ML-DSA and
+//! SLH-DSA do, takes it at initialization with the key, wrapped in
+//! [`ParamsWithContextRef`] or, with the `alloc` feature,
+//! `ParamsWithContextOwned`: the Rust form of Bouncy Castle's
+//! `ParametersWithContext`.
+//!
 //! Accepted keys, the digest and encoding, the state left by a rejected
 //! initialization and every timing guarantee belong to the signer, not to
 //! these traits.
@@ -110,13 +116,21 @@
 //!
 //! # Features
 //!
-//! The crate is `no_std`, needs no allocator and has no features or
-//! dependencies.
+//! The crate is `no_std` and by default needs no allocator and has no
+//! dependencies. The `alloc` feature adds `ParamsWithContextOwned`, which owns
+//! its context and wipes it with `tc_zeroize`.
 
 #![no_std]
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "alloc")]
+extern crate alloc;
+
+mod params;
 mod traits;
 
+#[cfg(feature = "alloc")]
+pub use params::ParamsWithContextOwned;
+pub use params::ParamsWithContextRef;
 pub use traits::{Signer, SignerInit, SignerWithRecovery};

@@ -2,6 +2,19 @@
 
 All notable changes to `tc_signer` are documented in this file.
 
+## 0.1.1 - 2026-12-07
+
+### Added
+
+- `ParamsWithContextRef` and, with the new `alloc` feature,
+  `ParamsWithContextOwned`: a key with the context string that ML-DSA and
+  SLH-DSA sign along with the message, given at initialization; the Rust form
+  of Bouncy Castle's `ParametersWithContext`.
+- `ParamsWithContextOwned` wipes its context on drop and implements
+  `Zeroize` and `ZeroizeOnDrop` of `tc_zeroize` when its parameters do. The
+  `alloc` feature brings in `tc_zeroize`; by default the crate still has no
+  dependencies.
+
 ## 0.1.0 - 2026-11-23
 
 Initial release.
