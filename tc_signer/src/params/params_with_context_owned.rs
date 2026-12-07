@@ -1,5 +1,6 @@
 use alloc::vec::Vec;
 use core::fmt;
+use tc_zeroize::{Zeroize, ZeroizeOnDrop};
 
 /// A key with an owned context string, as Bouncy Castle's
 /// `ParametersWithContext`.
@@ -12,8 +13,10 @@ use core::fmt;
 /// copying them, and nothing is validated here: the signer checks the key and
 /// the context's length when it is initialized.
 ///
-/// The context is not secret and is not wiped; the inner parameters wipe
-/// themselves when their type does.
+/// Drop wipes the context; the inner parameters wipe themselves when their
+/// type does. With `TParams: Zeroize`, [`zeroize`](Zeroize::zeroize) wipes
+/// both. The context is not secret, but is wiped to keep one rule, as the IV
+/// of a block mode's parameters is.
 ///
 /// Constant time: no method inspects the context.
 ///
@@ -59,6 +62,25 @@ impl<TParams: Clone> Clone for ParamsWithContextOwned<TParams> {
         }
     }
 }
+
+impl<TParams: Zeroize> Zeroize for ParamsWithContextOwned<TParams> {
+    /// Overwrites the inner parameters and the context. Constant time when the
+    /// inner `zeroize` is.
+    fn zeroize(&mut self) {
+        self.params.zeroize();
+        self.context.zeroize();
+    }
+}
+
+impl<TParams> Drop for ParamsWithContextOwned<TParams> {
+    /// Wipes the context; the inner parameters are dropped after it and wipe
+    /// themselves when their type does. Constant time.
+    fn drop(&mut self) {
+        self.context.zeroize();
+    }
+}
+
+impl<TParams: ZeroizeOnDrop> ZeroizeOnDrop for ParamsWithContextOwned<TParams> {}
 
 impl<TParams: fmt::Debug> fmt::Debug for ParamsWithContextOwned<TParams> {
     /// Writes the inner parameters as their `Debug` does and the context's

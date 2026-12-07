@@ -137,6 +137,7 @@ jobs:
           for target in aarch64-unknown-none wasm32-unknown-unknown x86_64-unknown-linux-gnu i686-unknown-linux-gnu; do
             case "$target" in x86_64-*|i686-*) x86=' tc_runtime' ;; *) x86='' ;; esac
             check 'tc_signer' -p tc_signer --target "$target"
+            check 'tc_signer tc_zeroize' -p tc_signer --features alloc --target "$target"
             check 'num-traits rand_core tc_asn1 tc_asym_cipher tc_bigint tc_block_cipher tc_constant_time tc_digest tc_dsa tc_macs tc_signer tc_zeroize' -p tc_dsa --target "$target"
             check 'num-traits rand_core tc_asn1 tc_asym_cipher tc_bigint tc_block_cipher tc_constant_time tc_digest tc_dsa tc_dsa_signer tc_macs tc_modular tc_prime tc_sha tc_signer tc_zeroize' -p tc_dsa_signer --target "$target"
             check 'num-traits rand_core tc_asn1 tc_asym_cipher tc_bigint tc_block_cipher tc_constant_time tc_digest tc_dsa tc_ec_core tc_ec_key tc_ec_signer tc_macs tc_modular tc_signer tc_zeroize' -p tc_ec_signer --target "$target"

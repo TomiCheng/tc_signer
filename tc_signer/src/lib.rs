@@ -116,8 +116,9 @@
 //!
 //! # Features
 //!
-//! The crate is `no_std`, needs no allocator and has no dependencies. The
-//! `alloc` feature adds `ParamsWithContextOwned`, which owns its context.
+//! The crate is `no_std` and by default needs no allocator and has no
+//! dependencies. The `alloc` feature adds `ParamsWithContextOwned`, which owns
+//! its context and wipes it with `tc_zeroize`.
 
 #![no_std]
 #![deny(missing_docs)]

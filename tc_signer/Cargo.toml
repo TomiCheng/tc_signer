@@ -13,7 +13,10 @@ categories = ["cryptography", "no-std::no-alloc"]
 include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
 
 [features]
-alloc = []
+alloc = ["dep:tc_zeroize", "tc_zeroize/alloc"]
+
+[dependencies]
+tc_zeroize = { version = "0.1.0", optional = true }
 
 [package.metadata.docs.rs]
 all-features = true
