@@ -1,0 +1,26 @@
+[package]
+name = "tc_ml_dsa"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ML-DSA (FIPS 204) and HashML-DSA signatures, after Bouncy Castle."
+readme = "README.md"
+documentation = "https://docs.rs/tc_ml_dsa"
+keywords = ["ml-dsa", "dilithium", "post-quantum", "signature", "no-std"]
+categories = ["cryptography", "no-std"]
+include = ["src/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dependencies]
+rand_core = { version = "0.10.1", default-features = false }
+tc_asym_cipher = "0.2.0"
+tc_constant_time = "0.1.0"
+tc_digest = "0.1.0"
+tc_keccak = "0.1.0"
+tc_sha = "0.1.1"
+tc_signer = { version = "0.1.1", path = "../tc_signer", features = ["alloc"] }
+tc_zeroize = { version = "0.1.0", features = ["alloc"] }
+
+[dev-dependencies]
+rand = "0.10.3"
