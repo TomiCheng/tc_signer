@@ -337,6 +337,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tc_keccak"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4da36e75d0057ac4f32d3fcc071c16da00fd9a23cbdaefaa8a58b2394fb5dab6"
+dependencies = [
+ "tc_digest",
+ "tc_zeroize",
+]
+
+[[package]]
 name = "tc_macs"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -345,6 +355,21 @@ dependencies = [
  "tc_block_cipher",
  "tc_block_modes",
  "tc_digest",
+ "tc_zeroize",
+]
+
+[[package]]
+name = "tc_ml_dsa"
+version = "0.1.0"
+dependencies = [
+ "rand",
+ "rand_core",
+ "tc_asym_cipher",
+ "tc_constant_time",
+ "tc_digest",
+ "tc_keccak",
+ "tc_sha",
+ "tc_signer",
  "tc_zeroize",
 ]
 
@@ -392,6 +417,20 @@ dependencies = [
 name = "tc_signer"
 version = "0.1.1"
 dependencies = [
+ "tc_zeroize",
+]
+
+[[package]]
+name = "tc_slh_dsa"
+version = "0.1.0"
+dependencies = [
+ "rand",
+ "rand_core",
+ "tc_asym_cipher",
+ "tc_digest",
+ "tc_keccak",
+ "tc_sha",
+ "tc_signer",
  "tc_zeroize",
 ]
 
