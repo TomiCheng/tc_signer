@@ -19,7 +19,9 @@ allocator, no dependencies, no `unsafe`, Rust 1.85 or later.
 
 ## Features
 
-None; the crate needs neither `std` nor `alloc`.
+- `alloc` — adds `ParamsWithContextOwned`, which owns its context.
+
+By default the crate needs neither `std` nor `alloc`.
 
 ## Usage
 
