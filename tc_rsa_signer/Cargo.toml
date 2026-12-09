@@ -1,0 +1,33 @@
+[package]
+name = "tc_rsa_signer"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "RSA signatures: PKCS#1 v1.5, PSS, X9.31 and ISO/IEC 9796-2, after Bouncy Castle."
+readme = "README.md"
+documentation = "https://docs.rs/tc_rsa_signer"
+keywords = ["rsa", "pss", "pkcs1", "signature", "cryptography"]
+categories = ["cryptography"]
+include = ["src/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[dependencies]
+rand_core = { version = "0.10.1", default-features = false }
+tc_asn1 = "0.3.0"
+tc_asn1_x509 = "0.3.0"
+tc_asym_cipher = "0.2.0"
+tc_asym_encoding = "0.2.0"
+tc_bigint = { version = "0.1.0", features = ["alloc"] }
+tc_constant_time = "0.1.0"
+tc_digest = { version = "0.1.1", features = ["alloc"] }
+tc_rsa = "0.2.0"
+tc_signer = { version = "0.1.0", path = "../tc_signer" }
+tc_zeroize = { version = "0.1.0", features = ["alloc"] }
+
+[dev-dependencies]
+num-traits = { version = "0.2.19", default-features = false }
+rand = "0.10.3"
+tc_keccak = "0.1.0"
+tc_ripemd = "0.1.0"
+tc_sha = "0.1.1"
