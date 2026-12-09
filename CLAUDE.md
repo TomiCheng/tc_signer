@@ -27,11 +27,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   with any further detail in the paragraph below the list.
 
 The crate list and workspace-wide checks live in the root
-[README.md](README.md); read it rather than restating it here. Every crate is
-`no_std` and contains no `unsafe` code, which each crate root forbids.
-`tc_signer` needs no allocator; `tc_dsa`, `tc_dsa_signer`, `tc_ec_signer`,
-`tc_gost3410`, `tc_dstu4145`, `tc_ml_dsa` and `tc_slh_dsa` always use
-`alloc`.
+[README.md](README.md); read it rather than restating it here. No crate
+contains `unsafe` code, which each crate root forbids. Every crate but
+`tc_rsa_signer` is `no_std`: `tc_signer` needs no allocator; `tc_dsa`,
+`tc_dsa_signer`, `tc_ec_signer`, `tc_gost3410`, `tc_dstu4145`, `tc_ml_dsa` and
+`tc_slh_dsa` always use `alloc`. `tc_rsa_signer` needs `std`, which is a
+choice, not a rule of the workspace: its `DigestInfo` goes through
+`tc_asn1`'s `std::io` encoding, and a `std` feature can still be added, on by
+default, without a breaking change. CI checks `aarch64-unknown-none` without
+it.
 
 `tc_signer` holds the contracts alone: `Signer` and `SignerInit<P>`, after
 Bouncy Castle's `ISigner`, and `SignerWithRecovery`, after
@@ -109,6 +113,18 @@ function in every source file to state its timing, private helpers included.
 ML-DSA signing is variable time as FIPS 204 is, and its rustdoc lists what the
 rejection rounds reveal. Bouncy Castle's HashML-DSA and HashSLH-DSA vectors and
 OpenSSL 3.5's live in `tests/data`; SLH-DSA's slow OpenSSL case is `#[ignore]`.
+
+`tc_rsa_signer` holds the RSA signatures after Bouncy Castle, each implementing
+`Signer` over an RSA engine of `tc_rsa` or any `AsymmetricBlockCipher`:
+`RsaDigestSigner` (PKCS#1 v1.5, with `without_digest_info` for Bouncy Castle's
+null algorithm), `PssSigner` with `Mgf1` or `XofMgf` as its mask, `X931Signer`,
+`Iso9796d2Signer` and `Iso9796d2PssSigner`, which also implement
+`SignerWithRecovery`, and `GenericSigner`, Bouncy Castle's NONEwithRSA.
+A signature the engine turns down is `Ok(false)` where Bouncy Castle throws,
+and a failed verification leaves nothing of its message for the next one.
+`Iso9796d2PssSigner` compares the M1 given with the one recovered, which
+Bouncy Castle skips. Its `tests/documentation.rs` requires every public
+function, and the methods and helpers it lists, to state its timing.
 
 Rust 1.85 is guaranteed for every build in the workspace, tests included.
 Besides `tc_*` crates, `tc_dsa` depends on `rand_core` and, through

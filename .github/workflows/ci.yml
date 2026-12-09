@@ -103,7 +103,7 @@ jobs:
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo doc --locked --no-deps
       - run: cargo doc --locked --no-deps --all-features
-      - run: cargo package --locked -p tc_signer -p tc_dsa -p tc_dsa_signer -p tc_ec_signer -p tc_gost3410 -p tc_dstu4145 -p tc_ml_dsa -p tc_slh_dsa
+      - run: cargo package --locked -p tc_signer -p tc_dsa -p tc_dsa_signer -p tc_ec_signer -p tc_gost3410 -p tc_dstu4145 -p tc_ml_dsa -p tc_slh_dsa -p tc_rsa_signer
         env:
           # Keep unpacked package manifests outside rust-cache's build tree.
           CARGO_TARGET_DIR: ${{ runner.temp }}/package
@@ -120,8 +120,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --locked --target wasm32-unknown-unknown
       - run: cargo check --locked --target wasm32-unknown-unknown --all-features
-      - run: cargo check --locked --target aarch64-unknown-none
-      - run: cargo check --locked --target aarch64-unknown-none --all-features
+      # tc_rsa_signer needs std, which aarch64-unknown-none lacks.
+      - run: cargo check --locked --workspace --exclude tc_rsa_signer --target aarch64-unknown-none
+      - run: cargo check --locked --workspace --exclude tc_rsa_signer --target aarch64-unknown-none --all-features
       - name: Check dependency sets
         run: |
           check() {
@@ -145,4 +146,5 @@ jobs:
             check "num-traits rand_core tc_asn1 tc_asym_cipher tc_bigint tc_binpoly tc_block_cipher tc_constant_time tc_digest tc_dsa tc_dstu4145 tc_ec_core tc_ec_key tc_f2m_curve tc_macs tc_modular tc_signer tc_zeroize$x86" -p tc_dstu4145 --target "$target"
             check 'rand_core tc_asym_cipher tc_constant_time tc_digest tc_keccak tc_ml_dsa tc_sha tc_signer tc_zeroize' -p tc_ml_dsa --target "$target"
             check 'rand_core tc_asym_cipher tc_digest tc_keccak tc_sha tc_signer tc_slh_dsa tc_zeroize' -p tc_slh_dsa --target "$target"
+            check 'num-traits rand_core tc_asn1 tc_asn1_x500 tc_asn1_x509 tc_asym_cipher tc_asym_encoding tc_bigint tc_constant_time tc_digest tc_modular tc_prime tc_rsa tc_rsa_signer tc_signer tc_zeroize' -p tc_rsa_signer --target "$target"
           done
